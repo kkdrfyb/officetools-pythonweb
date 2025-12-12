@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>办公自动化工具箱</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#2196F3">
+</head>
+<body data-theme="light">
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <h1>办公自动化工具箱</h1>
+        <div class="settings">
+          <label>主题模式：</label>
+          <select id="bgColorSelector">
+            <option value="light">🌞 浅色模式</option>
+            <option value="dark">🌙 深色模式</option>
+            <option value="auto">🔄 自动切换</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <div class="tab-container">
+        <button class="tab-btn active" data-tab="dwg">📐 DWG 工具</button>
+        <button class="tab-btn" data-tab="excel">📊 Excel 工具</button>
+        <button class="tab-btn" data-tab="word">📝 Word 工具</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <!-- DWG 工具集合 -->
+      <section id="dwg" class="tab-content active">
+        <div class="tool-card">
+          <h2>📐 DWG 工具集</h2>
+          <div class="subtools">
+            <button class="subtab-btn active" data-sub="dxfSearch">🔍 DXF 关键字查找</button>
+            <button class="subtab-btn" data-sub="dxfValve">🔍 DXF 阀门风口信息统计</button>
+            <button class="subtab-btn" data-sub="dxfReplace">🔄 DWG 图纸文字内容替换</button>
+          </div>
+
+          <div id="dxfSearch" class="subtab-content active">
+            <h3>🔍 DXF 关键字查找</h3>
+            <div id="dropZone">📁 将 DXF 文件拖拽到此处或点击选择文件</div>
+            <input type="file" id="fileInput" multiple accept=".dxf" webkitdirectory directory style="display: none;">
+            
+            <!-- 📁 文件列表区域 -->
+            <div id="fileList" class="file-list" style="display: none;">
+              <div class="file-summary">
+                <h4>📁 已导入文件 (<span id="fileCount">0</span> 个)</h4>
+                <button id="clearFiles" class="clear-btn">🗑️ 清空所有文件</button>
+              </div>
+              <div id="fileGrid" class="file-grid"></div>
+            </div>            <div style="margin-bottom: 20px;">
+              <label>🔑 关键字（逗号分隔）：</label>
+              <input type="text" id="keywords" value="预埋件,HILTI" placeholder="输入关键字，用逗号分隔">
+            </div>
+            <div style="margin-bottom: 20px;">
+              <button id="scanBtn">🚀 开始扫描</button>
+              <button id="exportCSV" disabled>📊 导出 CSV</button>
+              <button id="exportXLSX" disabled>📈 导出 Excel</button>
+              <label style="margin-left:auto;">每页行数：
+                <select id="resPageSize">
+                  <option>10</option>
+                  <option>20</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select>
+              </label>
+              <div>
+                <button id="resPrevPage">上一页</button>
+                <button id="resNextPage">下一页</button>
+                <span id="resPageInfo" style="margin-left:8px;"></span>
+              </div>
+            </div>
+            <div id="progress"></div>
+            <div style="overflow-x: auto;">
+              <table id="resultsTable">
+                <thead>
+                  <tr>
+                    <th data-key="文件名">📄 文件名</th>
+                    <th data-key="对象类型">🏷️ 对象类型</th>
+                    <th data-key="图层">🎨 图层</th>
+                    <th data-key="关键字">🔑 关键字</th>
+                    <th data-key="匹配内容">📝 匹配内容</th>
+                  </tr>
+                  <tr class="filter-row">
+                    <th><select id="resSelectFile"><option value="">全部</option></select></th>
+                    <th><select id="resSelectType"><option value="">全部</option></select></th>
+                    <th><select id="resSelectLayer"><option value="">全部</option></select></th>
+                    <th><select id="resSelectKeyword"><option value="">全部</option></select></th>
+                    <th><input id="resFilterContentH" placeholder="筛选 内容包含"></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+            <!-- =============== DXF 阀门信息统计 =============== -->
+        <div id="dxfValve" class="subtab-content">
+          <h3>🧰 DXF 阀门信息统计</h3>
+
+          <div id="valveDropZone" class="drop-zone">📁 将 DXF 文件拖拽到此处或点击选择文件</div>
+          <input type="file" id="valveFileInput" multiple accept=".dxf" style="display:none;">
+
+          <div id="valveFileList" class="file-list" style="display:none;">
+            <div class="file-summary">
+              <h4>📁 已导入文件 (<span id="valveFileCount">0</span> 个)</h4>
+              <button id="valveClearFiles" class="clear-btn">🗑️ 清空所有文件</button>
+            </div>
+            <div id="valveFileGrid" class="file-grid"></div>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <button id="valveScanBtn">🚀 开始提取阀门与风口信息</button>
+            <button id="valveExportCSV" disabled>📊 导出 CSV</button>
+            <button id="valveExportXLSX" disabled>📈 导出 Excel</button>
+          </div>
+
+          <div id="valveProgress"></div>
+
+          <div style="overflow-x:auto;">
+            <table id="valveResultsTable">
+              <thead>
+                <tr>
+                  <th>📄 文件名</th>
+                  <th>📌 类型</th>
+                  <th>🏷 名称</th>
+                  <th>🔢 编号</th>
+                  <th>📐 尺寸</th>
+                  <th>📏 标高</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+          <div id="dxfReplace" class="subtab-content">
+            <h3>🔄 DWG 图纸文字内容替换</h3>
+            <div id="repDropZone" class="drop-zone">📁 将 DXF 文件拖拽到此处或点击选择文件</div>
+          <input type="file" id="repFileInput" multiple accept=".dxf" webkitdirectory directory style="display:none;">
+            <div class="file-list" id="repFileList" style="display:none;">
+              <div class="file-summary">
+                <h4>📁 已导入文件 (<span id="repFileCount">0</span> 个)</h4>
+                <button id="repClearFiles" class="clear-btn">🗑️ 清空所有文件</button>
+              </div>
+              <div id="repFileGrid" class="file-grid"></div>
+            </div>
+            <div style="margin-top:20px;">
+              <h4>🔁 替换规则</h4>
+            <div id="repPairs"></div>
+            </div>
+            <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button id="repScanBtn">🚀 执行替换模拟</button>
+              <button id="repConfirmBtn" disabled>✅ 确认执行替换</button>
+              <label style="display:flex;align-items:center;gap:6px;">
+                <input type="checkbox" id="repOverwrite">
+                直接保存到所选目录（可能覆盖源文件）
+              </label>
+              <button id="repExportCSV" disabled>📊 导出 CSV</button>
+              <button id="repExportXLSX" disabled>📈 导出 Excel</button>
+              <label style="margin-left:auto;">每页行数：
+                <select id="repPageSize">
+                  <option>10</option>
+                  <option>20</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select>
+              </label>
+              <div>
+                <button id="repPrevPage">上一页</button>
+                <button id="repNextPage">下一页</button>
+                <span id="repPageInfo" style="margin-left:8px;"></span>
+              </div>
+            </div>
+            <div id="repProgress" style="margin-top:10px;"></div>
+            <div style="overflow-x:auto; margin-top:10px;">
+              <table id="repResultsTable">
+                <thead>
+                  <tr>
+                    <th data-key="文件名">📄 文件名</th>
+                    <th data-key="对象类型">🏷️ 对象类型</th>
+                    <th data-key="图层">🎨 图层</th>
+                    <th data-key="原内容">📝 原内容</th>
+                    <th data-key="替换后">📝 替换后</th>
+                    <th data-key="使用规则">🔑 使用规则</th>
+                  </tr>
+                  <tr class="filter-row">
+                    <th><select id="repSelectFile"><option value="">全部</option></select></th>
+                    <th><select id="repSelectType"><option value="">全部</option></select></th>
+                    <th><select id="repSelectLayer"><option value="">全部</option></select></th>
+                    <th><input id="repFilterOriginalH" placeholder="筛选 原内容"></th>
+                    <th><input id="repFilterUpdatedH" placeholder="筛选 替换后"></th>
+                    <th><select id="repSelectRule"><option value="">全部</option></select></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Excel 工具集合 -->
+      <section id="excel" class="tab-content">
+        <div class="tool-card">
+          <h2>📊 Excel 工具集</h2>
+          <div class="placeholder-card">
+            <div class="placeholder-icon">📈</div>
+            <p>Excel 合并多个单元格功能（开发中）</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Word 工具集合 -->
+      <section id="word" class="tab-content">
+        <div class="tool-card">
+          <h2>📝 Word 工具集</h2>
+          <div class="placeholder-card">
+            <div class="placeholder-icon">📄</div>
+            <p>Word 格式文本设置功能（开发中）</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="dxf-parser.min.js"></script>
+  <script src="app.js"></script>
+  <script src="replace.js"></script>
+</body>
+</html>
